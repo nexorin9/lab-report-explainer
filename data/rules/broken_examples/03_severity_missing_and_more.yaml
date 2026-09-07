@@ -1,0 +1,45 @@
+# 故意写错的规则示例 3 —— severity 缺失 / 非法 + items 空 + description 空
+#
+# 触发 lint:
+#   - severity: error
+#   - code: SEVERITY_INVALID（非法 severity 值 "urgent"——不在白名单内）
+#     注意: load_rules 会自动降级非法 severity 为 info，故该规则仍可加载
+#     但 lint 会显式提示作者改了非标准值。
+#
+# 触发 lint:
+#   - severity: error
+#   - code: ITEMS_EMPTY（items 列表为空）
+#
+# 触发 lint:
+#   - severity: info
+#   - code: DESCRIPTION_EMPTY（description 为空——纯业务建议）
+#
+# 触发 lint:
+#   - severity: warning
+#   - code: EVIDENCE_TEMPLATE_EMPTY（evidence_template 为空——报告输出会缺证据描述）
+
+- rule_id: "R-BROKEN-SEVERITY-001"
+  items: ["Glu"]
+  condition: "value < 40"
+  severity: "urgent"   # 非标准 severity；load_rules 会自动降级为 info
+  # evidence_template 故意缺失（warning）
+  description: "故意写错——severity 用非标准值"
+
+- rule_id: "R-BROKEN-ITEMS-EMPTY-001"
+  items: []   # 空 items 列表——规则永远不会命中
+  condition: "value > 5.0"
+  severity: "abnormal"
+  evidence_template: "占位：{value} {unit}"
+  # description 故意缺失（info）
+
+- rule_id: "R-BROKEN-DUPLICATE-ID-001"
+  items: ["K"]
+  condition: "value > 7.0"
+  severity: "critical"
+  evidence_template: "占位 A：{value} {unit}"
+
+- rule_id: "R-BROKEN-DUPLICATE-ID-001"
+  items: ["Na"]
+  condition: "value > 160"
+  severity: "critical"
+  evidence_template: "占位 B：{value} {unit}"

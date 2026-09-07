@@ -1,0 +1,76 @@
+# 异常规则（abnormal / 轻度超参考范围）
+#
+# 与 critical.yaml 同结构，severity 固定为 "abnormal"。
+# 阈值区间介于「正常」与「危急」之间，用于提示异常但不立即触发复核流程。
+
+- rule_id: "R-ABN-K-HIGH"
+  items: ["K"]
+  condition: "value > 5.5 and value <= 6.0"
+  severity: "abnormal"
+  evidence_template: "K（钾）值 {value} {unit} 轻度升高（>5.5 且 ≤6.0），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-K-LOW"
+  items: ["K"]
+  condition: "value >= 2.5 and value < 3.5"
+  severity: "abnormal"
+  evidence_template: "K（钾）值 {value} {unit} 轻度降低（≥2.5 且 <3.5），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-NA-HIGH"
+  items: ["Na"]
+  condition: "value > 145 and value <= 160"
+  severity: "abnormal"
+  evidence_template: "Na（钠）值 {value} {unit} 轻度升高（>145 且 ≤160），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-NA-LOW"
+  items: ["Na"]
+  condition: "value >= 120 and value < 135"
+  severity: "abnormal"
+  evidence_template: "Na（钠）值 {value} {unit} 轻度降低（≥120 且 <135），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-GLU-HIGH"
+  items: ["Glu"]
+  condition: "value > 110 and value <= 200"
+  severity: "abnormal"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 升高（>110 且 ≤200），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-GLU-LOW"
+  items: ["Glu"]
+  condition: "value >= 50 and value < 70"
+  severity: "abnormal"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 偏低（≥50 且 <70），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-HB-LOW"
+  items: ["Hb"]
+  condition: "value >= 70 and value < 120"
+  severity: "abnormal"
+  evidence_template: "Hb（血红蛋白）值 {value} {unit} 贫血（≥70 且 <120），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-ABN-WBC-HIGH"
+  items: ["WBC"]
+  condition: "value > 10.0 and value <= 30.0"
+  severity: "abnormal"
+  evidence_template: "WBC（白细胞）值 {value} {unit} 升高（>10.0 且 ≤30.0），参考 {ref_low}-{ref_high}"
+
+# ---- 多条件 / 组合项 / delta 规则（task 21 扩展）----
+#
+# DSL 扩展说明：
+# - 组合项 items 多于 1 个 → 视为「全部 item 都需满足 condition」；
+#   condition 仍以 `value` 指代**当前正在评估的那一项**的取值；
+#   任一 item 缺失或 condition 不满足 → 整条规则不命中。
+# - delta 关键字 → 与该 item 上一次历史值之差（current - previous）；
+#   history 为空 / 找不到上一次 → delta = None，condition 涉及 delta 的
+#   比较一律视为不命中（不抛异常）。
+
+- rule_id: "R-ABN-K-CR-COMBO"
+  items: ["K", "Cr"]
+  condition: "value > 5.5"
+  severity: "abnormal"
+  evidence_template: "K 与 Cr 同时升高（K={K_value} mmol/L, Cr={Cr_value} μmol/L），提示肾性电解质紊乱"
+  description: "组合项规则：K > 5.5 且 Cr > 1.5 同时满足（rule.items 长度>1 → condition 对每项都需成立）"
+
+- rule_id: "R-ABN-HB-DELTA-DROP"
+  items: ["Hb"]
+  condition: "delta < -2.0"
+  severity: "abnormal"
+  evidence_template: "Hb 较上次下降 {abs_delta} g/L（当前 {value}，上次 {prev_value}），需关注活动性出血"
+  description: "Delta 规则：与最近一次同项历史值相比，Hb 下降超过 2 g/L（g/dL）需关注活动性出血"

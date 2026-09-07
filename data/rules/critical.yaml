@@ -1,0 +1,54 @@
+# 危急值规则（critical / 危急阈值）
+#
+# 每条规则在 ``evaluate`` 中针对 LIS 导出行表逐条求值：
+# - 命中即产出 RuleHit（含 rule_id / specimen_id / evidence_text / evidence_line_no）
+# - evidence_template 用 {value} {unit} {ref_low} {ref_high} 占位；
+#   渲染失败时回退原始模板字符串。
+# - 字段引用限定为 value / unit / ref_low / ref_high（safe_eval_condition 白名单）。
+# - 严重度（severity）固定为 "critical"。
+#
+# 融合证据：
+# - 数据契约仿 spec §2（rule_id / items / condition / severity / evidence_template）。
+# - 安全求值器自建（仿 PyHealth assign_bin 的可审计语义），不依赖 exec/eval 任意代码。
+
+- rule_id: "R-CRIT-K-001"
+  items: ["K"]
+  condition: "value > 6.0 or value < 2.5"
+  severity: "critical"
+  evidence_template: "K（钾）值 {value} {unit} 触发危急阈值（>6.0 或 <2.5 mmol/L），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-NA-001"
+  items: ["Na"]
+  condition: "value > 160 or value < 120"
+  severity: "critical"
+  evidence_template: "Na（钠）值 {value} {unit} 触发危急阈值（>160 或 <120 mmol/L），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-GLU-LOW"
+  items: ["Glu"]
+  condition: "value < 50"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重低血糖（<50），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-GLU-HIGH"
+  items: ["Glu"]
+  condition: "value > 500"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重高血糖（>500），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-HB-001"
+  items: ["Hb"]
+  condition: "value < 70"
+  severity: "critical"
+  evidence_template: "Hb（血红蛋白）值 {value} {unit} 严重贫血（<70），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-WBC-001"
+  items: ["WBC"]
+  condition: "value < 2.0 or value > 30.0"
+  severity: "critical"
+  evidence_template: "WBC（白细胞）值 {value} {unit} 危急（<2.0 或 >30.0），参考 {ref_low}-{ref_high}"
+
+- rule_id: "R-CRIT-PLT-001"
+  items: ["PLT"]
+  condition: "value < 30 or value > 1000"
+  severity: "critical"
+  evidence_template: "PLT（血小板）值 {value} {unit} 危急（<30 或 >1000），参考 {ref_low}-{ref_high}"

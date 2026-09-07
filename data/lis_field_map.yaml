@@ -1,0 +1,221 @@
+# =============================================================================
+# LIS 字段映射配置（spec §2 / §5 / §9）
+# =============================================================================
+#
+# 背景：
+#   不同 LIS 厂商（罗氏 / 贝克曼 / 雅培 / 迪瑞 / 国内 LIS-A/B…）导出 CSV /
+#   JSON 的字段名差异很大。本配置文件声明「LIS 厂商字段 → 内部 6 字段」的映射，
+#   把「字段差异」与「业务规则 / 评估 / 报告渲染」解耦（spec §5 集成边界）。
+#
+# 结构：
+#   - `required_fields`：内部标准字段（按 io_utils.REQUIRED_FIELDS 约定）
+#   - `default_aliases`：跨厂商通用兜底别名集合（alias_of=default 时使用）
+#   - `default_value_normalizers`：跨厂商通用兜底值归一化（时间 / 项目编码）
+#   - `vendors`：厂商专属配置（alias_of=default 表示完全继承 default_*）
+#     - field_aliases：额外添加的厂商字段别名
+#     - value_normalizers：覆盖 / 新增厂商字段归一化
+#     - time_format：可选；声明采集/报告时间字段的源格式（ISO8601 / epoch / custom_strftime）
+#
+# 加载：
+#   from lab_report_explainer.field_mapper import load_field_map
+#   mapping = load_field_map("data/lis_field_map.yaml", vendor="LIS-A")
+#
+# 注意（spec §9 测试替身 ≠ 最终对接）：
+#   本配置是「正式对接规范的载体」。当前测试覆盖 default + LIS-A + LIS-B 三档；
+#   真实 LIS 上线时，由信息科按厂商导出样例追加 vendor 节点即可，**无需改代码**。
+
+# -----------------------------------------------------------------------------
+# 内部标准字段（与 io_utils.REQUIRED_FIELDS 一致；列出供阅读方便）
+# -----------------------------------------------------------------------------
+required_fields:
+  - encounter_id
+  - patient_id
+  - specimen_id
+  - collect_time
+  - report_time
+  - items_json
+
+# -----------------------------------------------------------------------------
+# 跨厂商通用兜底别名 + 值归一化
+# -----------------------------------------------------------------------------
+default_aliases:
+  encounter_id:
+    - encounter_id
+    - encounterid
+    - encounter
+    - enc_id
+    - enc
+    - visit_id
+    - visitno
+    - 就诊号
+    - 就诊id
+  patient_id:
+    - patient_id
+    - patientid
+    - patient
+    - pat_id
+    - mrn
+    - patient_no
+    - 患者号
+    - 病人id
+    - 病案号
+    - 住院号
+  specimen_id:
+    - specimen_id
+    - specimenid
+    - specimen
+    - spec_id
+    - sample_id
+    - 标本号
+    - 样本号
+    - 申请号
+  collect_time:
+    - collect_time
+    - collecttime
+    - collected_at
+    - sample_time
+    - draw_time
+    - 采集时间
+    - 采样时间
+    - 抽血时间
+  report_time:
+    - report_time
+    - reporttime
+    - reported_at
+    - result_time
+    - verify_time
+    - 报告时间
+    - 审核时间
+  items_json:
+    - items_json
+    - items
+    - results
+    - 项目
+    - 检验项目
+    - 结果
+    - 项目结果
+
+default_value_normalizers:
+  collect_time:
+    parser: iso8601
+    accept_formats:
+      - "%Y-%m-%dT%H:%M:%S"
+      - "%Y-%m-%dT%H:%M:%S.%f"
+      - "%Y-%m-%d %H:%M:%S"
+      - "%Y-%m-%d %H:%M"
+      - "%Y/%m/%d %H:%M:%S"
+      - "%Y%m%d%H%M%S"
+  report_time:
+    parser: iso8601
+    accept_formats:
+      - "%Y-%m-%dT%H:%M:%S"
+      - "%Y-%m-%dT%H:%M:%S.%f"
+      - "%Y-%m-%d %H:%M:%S"
+      - "%Y-%m-%d %H:%M"
+      - "%Y/%m/%d %H:%M:%S"
+      - "%Y%m%d%H%M%S"
+  items_json:
+    parser: items_dict_or_json
+    # 兼容：
+    #   - JSON 字符串（"{\"K\": 4.2, ...}" 或 '[{"code":...}]'）
+    #   - 已解析 dict（csv.reader 行内是字符串；json 顶层 dict 已是 dict）
+    #   - list[dict]：每个元素含 code/name/value/unit 字段
+# -----------------------------------------------------------------------------
+# 厂商专属配置（vendors）
+#   由 load_field_map(path, vendor="LIS-A") 按名读取。
+#   alias_of: default 表示在 default_aliases 之上**追加**别名（并集，不覆盖），
+#   value_normalizers 则**覆盖** default 同名字段（各厂商时间格式不同）。
+# -----------------------------------------------------------------------------
+vendors:
+
+  # -----------------------------------------------------------------------------
+  # 厂商 1：罗氏 cobas 风格（LIS-A）
+  #   - 中文别名（"就诊号" / "患者号"）
+  #   - 时间格式 %Y-%m-%d %H:%M:%S
+  # -----------------------------------------------------------------------------
+  LIS-A:
+    alias_of: default
+    description: "罗氏 cobas / 国内通用 LIS 导出（中文别名为主要字段名）"
+    field_aliases:
+      # 中文名为主，英文作为次选；与 default 完全继承即可，这里只示意性示例
+      encounter_id:
+        - encounter_id
+      patient_id:
+        - patient_id
+      specimen_id:
+        - specimen_id
+      collect_time:
+        - collect_time
+      report_time:
+        - report_time
+      items_json:
+        - items_json
+    value_normalizers:
+      collect_time:
+        parser: iso8601
+        accept_formats:
+          - "%Y-%m-%d %H:%M:%S"
+          - "%Y-%m-%d %H:%M"
+          - "%Y/%m/%d %H:%M:%S"
+      report_time:
+        parser: iso8601
+        accept_formats:
+          - "%Y-%m-%d %H:%M:%S"
+          - "%Y-%m-%d %H:%M"
+
+  # -----------------------------------------------------------------------------
+  # 厂商 2：贝克曼 DxH 风格（LIS-B）
+  #   - 英文短缩写（enc_id / pat_id / spec_id）
+  #   - 时间格式 %Y%m%d%H%M%S（无分隔符）
+  # -----------------------------------------------------------------------------
+  LIS-B:
+    alias_of: default
+    description: "贝克曼 DxH / 雅培 ARCHITECT 风格英文短字段 + 紧凑时间"
+    field_aliases:
+      encounter_id:
+        - enc_id
+        - enc
+      patient_id:
+        - pat_id
+        - mrn
+      specimen_id:
+        - spec_id
+        - sample_id
+      collect_time:
+        - draw_time
+        - sample_time
+      report_time:
+        - verify_time
+        - result_time
+      items_json:
+        - results
+    value_normalizers:
+      collect_time:
+        parser: iso8601
+        accept_formats:
+          - "%Y%m%d%H%M%S"
+          - "%Y-%m-%dT%H:%M:%S"
+      report_time:
+        parser: iso8601
+        accept_formats:
+          - "%Y%m%d%H%M%S"
+          - "%Y-%m-%dT%H:%M:%S"
+
+  # -----------------------------------------------------------------------------
+  # 厂商 3：迪瑞 / 国产 LIS（LIS-C）
+  #   - 含 visitno / patientno 等院内编号
+  # -----------------------------------------------------------------------------
+  LIS-C:
+    alias_of: default
+    description: "迪瑞 / 国产 LIS：含 visitno / patientno 等院内编号"
+    field_aliases:
+      encounter_id:
+        - visitno
+        - visit_id
+      patient_id:
+        - patientno
+        - patient_no
+      specimen_id:
+        - spec_id
+        - 申请号
+    value_normalizers: {}

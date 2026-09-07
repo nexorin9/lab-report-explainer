@@ -1,0 +1,16 @@
+{
+  "case_id": "case_renal",
+  "specimen_id": "S-RENAL-001",
+  "rule_id": "R-ABN-CR-HIGH-001",
+  "severity": "abnormal",
+  "ground_truth_hit": 1,
+  "items_total": 5,
+  "items_random_hits": 0,
+  "history": [
+    {"code": "LP14664-7", "name": "Cr", "value": 88.0, "unit": "umol/L", "line_no": 50},
+    {"code": "LP14786-8", "name": "K", "value": 4.3, "unit": "mmol/L", "line_no": 51},
+    {"code": "LP14785-0", "name": "Na", "value": 139.0, "unit": "mmol/L", "line_no": 52},
+    {"code": "LP14635-4", "name": "Glu", "value": 5.8, "unit": "mmol/L", "line_no": 53},
+    {"code": "LP14664-7", "name": "Cr", "value": 320.0, "unit": "umol/L", "line_no": 58}
+  ]
+}

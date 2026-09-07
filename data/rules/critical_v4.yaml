@@ -1,0 +1,91 @@
+# 危急值规则 v4（2026-09 现行）
+#
+# 相对 v3 的变更（task 19 DiffReport 验证目标）：
+#   - changed:
+#       R-CRIT-K-001   condition 由「>6.0」收紧至「>5.8」（提高 K 危急敏感度）
+#       R-CRIT-NA-001  condition 由「>160」收紧至「>158」
+#   - added:
+#       R-CRIT-CRP-001  新增 CRP 危急（>200 mg/L 提示重度感染 / 脓毒症风险）
+#   - removed: 无
+#   - unchanged: 其余 5 条（GLU-LOW / GLU-HIGH / HB-001 / WBC-001 / PLT-001）
+#
+# 业务背景（spec §3 故事 B）：检验科 / 信息科联合复盘上半年 4 起
+# 「K 偏高未触发危急」的接近漏报 → 把 K 危急阈值从 6.0 收紧到 5.8；
+# 同期新增 CRP 危急支持脓毒症早期识别。
+#
+# 字段说明见 critical_v3.yaml 注释。
+
+- rule_id: "R-CRIT-K-001"
+  version: "v4"
+  items: ["K"]
+  condition: "value > 5.8 or value < 2.5"
+  severity: "critical"
+  evidence_template: "K（钾）值 {value} {unit} 触发危急阈值（>5.8 或 <2.5 mmol/L），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-09-01"
+  updated_by: "li.wei"
+  description: "K 危急阈值（v4 收紧 >5.8）"
+
+- rule_id: "R-CRIT-NA-001"
+  version: "v4"
+  items: ["Na"]
+  condition: "value > 158 or value < 120"
+  severity: "critical"
+  evidence_template: "Na（钠）值 {value} {unit} 触发危急阈值（>158 或 <120 mmol/L），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-09-01"
+  updated_by: "li.wei"
+  description: "Na 危急阈值（v4 收紧 >158）"
+
+- rule_id: "R-CRIT-GLU-LOW"
+  version: "v4"
+  items: ["Glu"]
+  condition: "value < 50"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重低血糖（<50），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-GLU-HIGH"
+  version: "v4"
+  items: ["Glu"]
+  condition: "value > 500"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重高血糖（>500），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-HB-001"
+  version: "v4"
+  items: ["Hb"]
+  condition: "value < 70"
+  severity: "critical"
+  evidence_template: "Hb（血红蛋白）值 {value} {unit} 严重贫血（<70），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-WBC-001"
+  version: "v4"
+  items: ["WBC"]
+  condition: "value < 2.0 or value > 30.0"
+  severity: "critical"
+  evidence_template: "WBC（白细胞）值 {value} {unit} 危急（<2.0 或 >30.0），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-PLT-001"
+  version: "v4"
+  items: ["PLT"]
+  condition: "value < 30 or value > 1000"
+  severity: "critical"
+  evidence_template: "PLT（血小板）值 {value} {unit} 危急（<30 或 >1000），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-CRP-001"
+  version: "v4"
+  items: ["CRP"]
+  condition: "value > 200"
+  severity: "critical"
+  evidence_template: "CRP（C 反应蛋白）值 {value} {unit} 危急（>200 mg/L，提示重度感染 / 脓毒症风险），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-09-01"
+  updated_by: "li.wei"
+  description: "CRP 危急阈值（v4 新增）"

@@ -1,0 +1,15 @@
+{
+  "case_id": "case_anemia",
+  "specimen_id": "S-ANEMIA-001",
+  "rule_id": "R-CRIT-HB-LOW-001",
+  "severity": "critical",
+  "ground_truth_hit": 1,
+  "items_total": 4,
+  "items_random_hits": 0,
+  "history": [
+    {"code": "LP15421-3", "name": "WBC", "value": 8.0, "unit": "10^9/L", "line_no": 30},
+    {"code": "LP14786-8", "name": "K", "value": 4.2, "unit": "mmol/L", "line_no": 31},
+    {"code": "LP15424-7", "name": "Hb", "value": 12.5, "unit": "g/L", "line_no": 32},
+    {"code": "LP15424-7", "name": "Hb", "value": 6.8, "unit": "g/L", "line_no": 36}
+  ]
+}

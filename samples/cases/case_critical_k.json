@@ -1,0 +1,16 @@
+{
+  "case_id": "case_critical_k",
+  "specimen_id": "S-CRIT-K-001",
+  "rule_id": "R-CRIT-K-001",
+  "severity": "critical",
+  "ground_truth_hit": 1,
+  "items_total": 5,
+  "items_random_hits": 0,
+  "history": [
+    {"code": "LP14786-8", "name": "K", "value": 4.0, "unit": "mmol/L", "line_no": 12},
+    {"code": "LP14785-0", "name": "Na", "value": 138.0, "unit": "mmol/L", "line_no": 13},
+    {"code": "LP14635-4", "name": "Glu", "value": 5.6, "unit": "mmol/L", "line_no": 14},
+    {"code": "LP14786-8", "name": "K", "value": 6.4, "unit": "mmol/L", "line_no": 17},
+    {"code": "LP15421-3", "name": "WBC", "value": 7.2, "unit": "10^9/L", "line_no": 19}
+  ]
+}

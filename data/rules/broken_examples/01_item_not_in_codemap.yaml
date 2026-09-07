@@ -1,0 +1,16 @@
+# 故意写错的规则示例 1 —— item 不在 code_map
+#
+# 触发 lint:
+#   - severity: warning
+#   - code: ITEM_NOT_IN_CODE_MAP
+#   - message: item 'ZZZ_DoesNotExist' 不在 code_map 中
+#
+# 修复建议: 在 data/code_maps/loinc_zh.csv 补一条该 LOINC code + 中文名
+#           或在 items 改用现有 code（如 "K" / "Glu"）。
+
+- rule_id: "R-BROKEN-ITEM-001"
+  items: ["ZZZ_DoesNotExist"]
+  condition: "value > 1.0"
+  severity: "critical"
+  evidence_template: "占位：{value} {unit}"
+  description: "故意写错——item 不在 code_map，验证 lint 能识别"

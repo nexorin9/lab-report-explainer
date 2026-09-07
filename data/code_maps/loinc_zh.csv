@@ -1,0 +1,21 @@
+loinc_code,name_zh,name_en,category,parent,default_unit,ref_low,ref_high
+LP14786-8,钾,K (Potassium),电解质,electrolytes,mmol/L,3.5,5.5
+LP15099-4,钾,K (Potassium),电解质,electrolytes,mEq/L,3.5,5.5
+LP14666-2,钠,Na (Sodium),电解质,electrolytes,mmol/L,135,145
+LP14635-7,氯,Cl (Chloride),电解质,electrolytes,mmol/L,98,107
+LP15421-0,葡萄糖,Glu (Glucose),代谢,metabolism,mmol/L,3.9,6.1
+LP15408-7,葡萄糖,Glu (Glucose),代谢,metabolism,mg/dL,70,110
+LP33452-4,血红蛋白,Hb (Hemoglobin),血常规,hematology,g/L,120,160
+LP7771-6,白细胞,WBC (White Blood Cell),血常规,hematology,10^9/L,4.0,10.0
+LP28570-9,血小板,PLT (Platelet),血常规,hematology,10^9/L,100,300
+LP14664-7,肌酐,Cr (Creatinine),肾功能,renal_function,μmol/L,44,133
+LP14664-7,肌酐,Cr (Creatinine),肾功能,renal_function,mg/dL,0.5,1.5
+LP14920-2,尿素氮,BUN (Blood Urea Nitrogen),肾功能,renal_function,mmol/L,2.5,7.1
+LP15333-8,丙氨酸氨基转移酶,ALT (Alanine Aminotransferase),肝功能,liver_function,U/L,7,40
+LP14853-6,天门冬氨酸氨基转移酶,AST (Aspartate Aminotransferase),肝功能,liver_function,U/L,13,35
+LP15422-8,总胆红素,TBIL (Total Bilirubin),肝功能,liver_function,μmol/L,5,21
+LP15362-7,碳酸氢根,HCO3 (Bicarbonate),电解质,electrolytes,mmol/L,22,29
+LP31765-0,凝血酶原时间,PT (Prothrombin Time),凝血,coagulation,s,9,13
+LP31943-3,活化部分凝血活酶时间,APTT,凝血,coagulation,s,25,35
+LP32595-0,肌钙蛋白I,cTnI (Troponin I),心肌标志物,cardiac,ng/mL,0,0.04
+LP13626-9,D-二聚体,D-Dimer (D-Dimer),凝血,coagulation,mg/L FEU,0,0.5

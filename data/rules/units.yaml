@@ -1,0 +1,116 @@
+# 单位换算表（task 6）
+#
+# 字段：
+#   item_code: 检验项目代码（与 LIS 导出 items_json 中 code 一致）
+#   src_unit:  源单位（LIS 实际给出的单位）
+#   dst_unit:  目标单位（规则阈值默认使用的单位）
+#   factor:    换算系数（dst_value = src_value * factor + offset）
+#   offset:    换算偏移（默认 0.0；带偏移的换算如温度单位 °C ↔ °F）
+#
+# 落地位置：
+#   - load_unit_conversions(path) 加载
+#   - normalize_value(value, unit, target_unit, conversions) 调用
+#   - evaluate(target_units={...}, unit_conversions=...) 在评估前自动归一
+#
+# 临床常用换算（节选）：
+#   - 电解质类（K/Na/Cl）默认 mmol/L；单价离子 1 mmol/L = 1 mEq/L
+#   - Glu 默认 mmol/L；mg/dL × 0.0555 = mmol/L
+#   - Cr 默认 μmol/L；mg/dL × 88.4 = μmol/L
+#   - BUN 默认 mmol/L；mg/dL × 0.357 = mmol/L
+#   - Hb 默认 g/L；g/dL × 10 = g/L
+#   - WBC 默认 10^9/L；与 10^3/μL 等价
+#   - PLT 默认 10^9/L；与 10^3/μL 等价
+#
+# Phase 4 任务对应：
+#   - Task 6  本文件 + normalize_value / load_unit_conversions / evaluate 单位归一化
+
+conversions:
+  # K：单价离子，mmol/L ↔ mEq/L 等价（双向）
+  - item_code: K
+    src_unit: mmol/L
+    dst_unit: mEq/L
+    factor: 1.0
+  - item_code: K
+    src_unit: mEq/L
+    dst_unit: mmol/L
+    factor: 1.0
+
+  # Na：单价离子，mmol/L ↔ mEq/L 等价（双向）
+  - item_code: Na
+    src_unit: mmol/L
+    dst_unit: mEq/L
+    factor: 1.0
+  - item_code: Na
+    src_unit: mEq/L
+    dst_unit: mmol/L
+    factor: 1.0
+
+  # Cl：单价离子，mmol/L ↔ mEq/L 等价（双向）
+  - item_code: Cl
+    src_unit: mmol/L
+    dst_unit: mEq/L
+    factor: 1.0
+  - item_code: Cl
+    src_unit: mEq/L
+    dst_unit: mmol/L
+    factor: 1.0
+
+  # Glu：mg/dL ↔ mmol/L（mmol/L 优先为临床单位）
+  - item_code: Glu
+    src_unit: mg/dL
+    dst_unit: mmol/L
+    factor: 0.0555
+  - item_code: Glu
+    src_unit: mmol/L
+    dst_unit: mg/dL
+    factor: 18.0182
+
+  # Cr：mg/dL ↔ μmol/L（μmol/L 为 SI 标准）
+  - item_code: Cr
+    src_unit: mg/dL
+    dst_unit: μmol/L
+    factor: 88.4
+  - item_code: Cr
+    src_unit: μmol/L
+    dst_unit: mg/dL
+    factor: 0.0113
+
+  # BUN：mg/dL ↔ mmol/L（mmol/L 为 SI 标准）
+  - item_code: BUN
+    src_unit: mg/dL
+    dst_unit: mmol/L
+    factor: 0.357
+  - item_code: BUN
+    src_unit: mmol/L
+    dst_unit: mg/dL
+    factor: 2.801
+
+  # Hb：g/dL ↔ g/L（g/L 为 SI 标准，1 g/dL = 10 g/L）
+  - item_code: Hb
+    src_unit: g/dL
+    dst_unit: g/L
+    factor: 10.0
+  - item_code: Hb
+    src_unit: g/L
+    dst_unit: g/dL
+    factor: 0.1
+
+  # WBC：10^3/μL ↔ 10^9/L（数值等价）
+  - item_code: WBC
+    src_unit: 10^3/μL
+    dst_unit: 10^9/L
+    factor: 1.0
+  - item_code: WBC
+    src_unit: 10^9/L
+    dst_unit: 10^3/μL
+    factor: 1.0
+
+  # PLT：10^3/μL ↔ 10^9/L（数值等价）
+  - item_code: PLT
+    src_unit: 10^3/μL
+    dst_unit: 10^9/L
+    factor: 1.0
+  - item_code: PLT
+    src_unit: 10^9/L
+    dst_unit: 10^3/μL
+    factor: 1.0

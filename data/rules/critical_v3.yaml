@@ -1,0 +1,78 @@
+# 危急值规则 v3（2026-06 baseline）
+#
+# 历史版本，保留以便 replay 比对；新部署应使用 critical.yaml（当前 v4）。
+#
+# 字段说明：
+# - version: 规则所属版本（task 19 RuleRegistry / DiffReport 依赖）
+# - updated_at: ISO 日期（YYYY-MM-DD）；便于审计追溯
+# - updated_by: 操作人 / 系统名（信息系统科约定 person.account 形式）
+# - severity / items / condition / evidence_template：与 v4 同语义
+#
+# 融合证据：spec §3 故事 B「v3↔v4 重放一致性」+ plan §5 风险
+# 「规则改动影响重放一致性」—— diff_rule_versions 即用来发现本文件与
+# critical_v4.yaml 之间的 added / removed / changed 集合。
+
+- rule_id: "R-CRIT-K-001"
+  version: "v3"
+  items: ["K"]
+  condition: "value > 6.0 or value < 2.5"
+  severity: "critical"
+  evidence_template: "K（钾）值 {value} {unit} 触发危急阈值（>6.0 或 <2.5 mmol/L），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+  description: "K 危急阈值（v3 baseline）"
+
+- rule_id: "R-CRIT-NA-001"
+  version: "v3"
+  items: ["Na"]
+  condition: "value > 160 or value < 120"
+  severity: "critical"
+  evidence_template: "Na（钠）值 {value} {unit} 触发危急阈值（>160 或 <120 mmol/L），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+  description: "Na 危急阈值（v3 baseline）"
+
+- rule_id: "R-CRIT-GLU-LOW"
+  version: "v3"
+  items: ["Glu"]
+  condition: "value < 50"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重低血糖（<50），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-GLU-HIGH"
+  version: "v3"
+  items: ["Glu"]
+  condition: "value > 500"
+  severity: "critical"
+  evidence_template: "Glu（葡萄糖）值 {value} {unit} 严重高血糖（>500），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-HB-001"
+  version: "v3"
+  items: ["Hb"]
+  condition: "value < 70"
+  severity: "critical"
+  evidence_template: "Hb（血红蛋白）值 {value} {unit} 严重贫血（<70），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-WBC-001"
+  version: "v3"
+  items: ["WBC"]
+  condition: "value < 2.0 or value > 30.0"
+  severity: "critical"
+  evidence_template: "WBC（白细胞）值 {value} {unit} 危急（<2.0 或 >30.0），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"
+
+- rule_id: "R-CRIT-PLT-001"
+  version: "v3"
+  items: ["PLT"]
+  condition: "value < 30 or value > 1000"
+  severity: "critical"
+  evidence_template: "PLT（血小板）值 {value} {unit} 危急（<30 或 >1000），参考 {ref_low}-{ref_high}"
+  updated_at: "2026-06-01"
+  updated_by: "zhang.lin"

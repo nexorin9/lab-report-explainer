@@ -1,0 +1,22 @@
+# 故意写错的规则示例 2 —— condition 语法错误
+#
+# 触发 lint:
+#   - severity: error
+#   - code: CONDITION_SYNTAX（语法错误）/ CONDITION_DISALLOWED_NAME（字段名未授权）
+#
+# 修复建议: condition 用 Python 关键字 (and / or / not)，字段名仅允许
+#           value / unit / ref_low / ref_high。
+
+- rule_id: "R-BROKEN-CONDITION-001"
+  items: ["K"]
+  condition: "value >>>> 6.0 AND value 2.5"   # 语法错误：>>>> 不合法
+  severity: "critical"
+  evidence_template: "占位：{value} {unit}"
+  description: "故意写错——语法错误，验证 lint 能识别"
+
+- rule_id: "R-BROKEN-CONDITION-002"
+  items: ["Na"]
+  condition: "patient_age > 65"   # 字段名 patient_age 不在白名单
+  severity: "abnormal"
+  evidence_template: "占位：{value} {unit}"
+  description: "故意写错——字段名不在白名单，验证 lint 能识别"

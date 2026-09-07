@@ -1,0 +1,15 @@
+【待分类的检验项】
+- 项目代码: {{ code }}
+- 中文名: {{ name_zh }}
+- 数值: {{ value }} {{ unit }}
+- 参考范围: {{ ref_low }} - {{ ref_high }}
+- 规则引擎建议: {{ severity_hint }}
+
+请输出 JSON 对象：
+{
+  "category": "critical" | "abnormal" | "info",
+  "reason": "≤40 字中文说明",
+  "needs_recheck": true | false
+}
+
+只输出 JSON，不要额外解释。
